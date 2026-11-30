@@ -13,6 +13,7 @@ const USER = process.env.GATEWAY_USER ?? "ario_test";
 const PASS = process.env.GATEWAY_PASS ?? "password123";
 
 const { browser, ctx, page, shot } = await launchCapture({ out: OUT, width: 1400, height: 820 });
+try {
 page.on("response", (r) => {
   if (r.url().includes("/gw/")) console.log("  BFF", r.status(), r.url().replace(BASE, ""));
 });
@@ -74,4 +75,6 @@ if (await tryIt.count()) {
 }
 
 console.log("  done");
-await browser.close();
+} finally {
+  await browser.close();
+}
