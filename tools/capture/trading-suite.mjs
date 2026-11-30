@@ -7,24 +7,12 @@
 // tools/capture/make-study-stub.py supplies real daily bars and no evidence
 // files at all. The app then computes its own integrity verdict from real
 // numbers and withholds every ticket - which is the behaviour worth showing.
-import { chromium } from "playwright-core";
+import { launchCapture } from "./_lib.mjs";
 
 const OUT = process.argv[2] ?? "/tmp/shots/trading-suite";
 const BASE = process.env.SUITE_URL ?? "http://localhost:5199";
 
-const browser = await chromium.launch({
-  executablePath: process.env.PLAYWRIGHT_CHROMIUM ?? "/usr/bin/chromium",
-  args: ["--no-sandbox"],
-});
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
-const page = await ctx.newPage();
-page.on("pageerror", (e) => console.log("  [pageerror]", e.message.slice(0, 160)));
-
-async function shot(name) {
-  await page.waitForTimeout(1400);
-  await page.screenshot({ path: `${OUT}/${name}.png` });
-  console.log("  shot", name, "->", page.url());
-}
+const { browser, page, shot } = await launchCapture({ out: OUT, width: 1440, height: 900, waitMs: 1400 });
 
 const routes = [
   ["01-tonight", "/"],

@@ -8,7 +8,7 @@
 //   node tools/capture/payment-system.mjs /tmp/shots/payment-system
 //
 // PLAYWRIGHT_CHROMIUM overrides the browser binary (default: system chromium).
-import { chromium } from "playwright-core";
+import { launchCapture } from "./_lib.mjs";
 import { createHmac } from "node:crypto";
 
 const OUT = process.argv[2] ?? "/tmp/shots/payment-system";
@@ -16,19 +16,7 @@ const BASE = process.env.PORTAL_URL ?? "http://localhost:3000";
 const MONOLITH = process.env.MONOLITH_URL ?? "http://localhost:8085";
 const SECRET = process.env.NOTIFY_SECRET ?? "change-me-notify-secret";
 
-const browser = await chromium.launch({
-  executablePath: process.env.PLAYWRIGHT_CHROMIUM ?? "/usr/bin/chromium",
-  args: ["--no-sandbox"],
-});
-const ctx = await browser.newContext({ viewport: { width: 1400, height: 760 }, deviceScaleFactor: 2 });
-const page = await ctx.newPage();
-page.on("pageerror", (e) => console.log("  [pageerror]", e.message.slice(0, 160)));
-
-async function shot(name) {
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: `${OUT}/${name}.png` });
-  console.log("  shot", name);
-}
+const { browser, page, shot } = await launchCapture({ out: OUT, width: 1400, height: 760, waitMs: 500 });
 
 const bodyText = async () =>
   (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 200);
