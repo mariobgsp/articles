@@ -13,7 +13,7 @@ const OUT = process.argv[2] ?? "/tmp/shots/trading-suite";
 const BASE = process.env.SUITE_URL ?? "http://localhost:5199";
 
 const { browser, page, shot } = await launchCapture({ out: OUT, width: 1440, height: 900, waitMs: 1400 });
-
+try {
 const routes = [
   ["01-tonight", "/"],
   ["02-screener", "/screener"],
@@ -29,5 +29,6 @@ for (const [name, path] of routes) {
   const text = (await page.locator("body").innerText()).replace(/\s+/g, " ");
   console.log(`  ${name}: ${text.slice(0, 170)}`);
 }
-
-await browser.close();
+} finally {
+  await browser.close();
+}

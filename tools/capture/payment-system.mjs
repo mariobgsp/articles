@@ -17,7 +17,7 @@ const MONOLITH = process.env.MONOLITH_URL ?? "http://localhost:8085";
 const SECRET = process.env.NOTIFY_SECRET ?? "change-me-notify-secret";
 
 const { browser, page, shot } = await launchCapture({ out: OUT, width: 1400, height: 760, waitMs: 500 });
-
+try {
 const bodyText = async () =>
   (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 200);
 
@@ -93,5 +93,6 @@ if (await refund.count()) {
   await shot("08-refund");
   console.log("  after refund:", await bodyText());
 }
-
-await browser.close();
+} finally {
+  await browser.close();
+}
