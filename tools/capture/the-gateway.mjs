@@ -5,29 +5,17 @@
 //   node tools/capture/the-gateway.mjs /tmp/shots/the-gateway
 //
 // Seeded credentials come from project/pg-init-scripts/gateway.sql.
-import { chromium } from "playwright-core";
+import { launchCapture } from "./_lib.mjs";
 
 const OUT = process.argv[2] ?? "/tmp/shots/the-gateway";
 const BASE = process.env.GATEWAY_URL ?? "http://localhost:3000";
 const USER = process.env.GATEWAY_USER ?? "ario_test";
 const PASS = process.env.GATEWAY_PASS ?? "password123";
 
-const browser = await chromium.launch({
-  executablePath: process.env.PLAYWRIGHT_CHROMIUM ?? "/usr/bin/chromium",
-  args: ["--no-sandbox"],
-});
-const ctx = await browser.newContext({ viewport: { width: 1400, height: 820 }, deviceScaleFactor: 2 });
-const page = await ctx.newPage();
-page.on("pageerror", (e) => console.log("  [pageerror]", e.message.slice(0, 160)));
+const { browser, ctx, page, shot } = await launchCapture({ out: OUT, width: 1400, height: 820 });
 page.on("response", (r) => {
   if (r.url().includes("/gw/")) console.log("  BFF", r.status(), r.url().replace(BASE, ""));
 });
-
-async function shot(name) {
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: `${OUT}/${name}.png` });
-  console.log("  shot", name, "->", page.url());
-}
 
 // 1 · the login screen is the site root; the session is minted server-side
 await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
